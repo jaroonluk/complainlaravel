@@ -33,6 +33,10 @@ class ExecutiveMailAccess
     {
         $token = strtolower(trim((string) $request->query('t', '')));
         if (! preg_match('/^[a-f0-9]{64}$/', $token)) {
+            if ($this->bindLoggedInAssignee($directory, $complaint) !== null) {
+                return redirect()->route('staff.complaint', ['id' => $complaint->getKey()]);
+            }
+
             return $this->deny();
         }
 
@@ -62,7 +66,7 @@ class ExecutiveMailAccess
                 ->lockForUpdate()
                 ->value('browser_hash');
             $sessionUser = trim((string) session('executive_userid', ''));
-            $sameAccount = $this->loggedInExecutiveUsername($directory) === (string) $row->username;
+            $sameAccount = $this->loggedInMatchesUsername($directory, (string) $row->username);
             $sameBrowser = $sameAccount || ($sessionUser !== '' && $sessionUser === (string) $row->username);
 
             if ($row->browser_hash === null) {
@@ -135,39 +139,46 @@ class ExecutiveMailAccess
 
     private function bindLoggedInAssignee(EofficeDirectory $directory, Complaint $complaint): ?object
     {
-        $username = $this->loggedInExecutiveUsername($directory);
-        if ($username === null) {
-            return null;
-        }
-
-        $viewer = $this->assignee($directory, $complaint, $username);
-        if ($viewer === null) {
-            return null;
-        }
-
-        session(['executive_userid' => (string) $viewer->username]);
-
-        return $viewer;
-    }
-
-    private function loggedInExecutiveUsername(EofficeDirectory $directory): ?string
-    {
         $user = Auth::guard('portal')->user();
         if (! $user instanceof PortalUser || ! $user->is_active) {
             return null;
         }
 
-        $match = $directory->executiveForEmail((string) $user->email);
-        $username = trim((string) ($match->username ?? ''));
-        if ($username !== '') {
-            return $username;
+        $usernames = $directory->executiveUsernamesForEmail((string) $user->email);
+        if (filled($user->staff_username)) {
+            $usernames[] = (string) $user->staff_username;
         }
 
-        if (filled($user->staff_username) && $directory->executiveUsingUsername((string) $user->staff_username) !== null) {
-            return (string) $user->staff_username;
+        foreach (array_unique($usernames) as $username) {
+            $viewer = $this->assignee($directory, $complaint, $username);
+            if ($viewer === null) {
+                continue;
+            }
+
+            session(['executive_userid' => (string) $viewer->username]);
+
+            return $viewer;
         }
 
         return null;
+    }
+
+    private function loggedInMatchesUsername(EofficeDirectory $directory, string $username): bool
+    {
+        $user = Auth::guard('portal')->user();
+        if (! $user instanceof PortalUser || ! $user->is_active || $username === '') {
+            return false;
+        }
+
+        if (filled($user->staff_username) && (string) $user->staff_username === $username) {
+            return true;
+        }
+
+        $person = $directory->userByUsername($username);
+        $office = strtolower(trim((string) ($person->email ?? '')));
+        $login = strtolower(trim((string) $user->email));
+
+        return $login !== '' && $office === $login;
     }
 
     public function deny(): RedirectResponse

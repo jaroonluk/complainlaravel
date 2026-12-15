@@ -52,6 +52,31 @@ class EofficeDirectory
         return $exact ?? $rows->first(fn ($row) => (string) $row->username === $local);
     }
 
+    public function executiveUsernamesForEmail(string $email): array
+    {
+        $email = strtolower(trim($email));
+        if ($email === '' || ! str_ends_with($email, '@kku.ac.th')) {
+            return [];
+        }
+
+        try {
+            return DB::connection('eoffice')
+                ->table('tbluser_ex as x')
+                ->join('tbluser as u', 'x.username', '=', 'u.username')
+                ->whereRaw('LOWER(TRIM(u.email)) = ?', [$email])
+                ->pluck('x.username')
+                ->map(fn ($username) => trim((string) $username))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return [];
+        }
+    }
+
     public function userByUsername(string $username): ?object
     {
         try {
