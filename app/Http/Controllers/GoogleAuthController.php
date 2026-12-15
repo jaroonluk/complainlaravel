@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PortalLoginLog;
 use App\Models\PortalUser;
+use App\Services\EofficeDirectory;
 use App\Services\GoogleOAuth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,8 +15,9 @@ class GoogleAuthController extends Controller
 {
     public function showLogin()
     {
-        if (Auth::guard('portal')->check()) {
-            return redirect()->route('admin.dashboard');
+        $user = Auth::guard('portal')->user();
+        if ($user !== null) {
+            return $this->homeFor($user);
         }
 
         return view('admin.login');
@@ -29,7 +31,7 @@ class GoogleAuthController extends Controller
         return redirect()->away($google->authorizationUrl($state));
     }
 
-    public function callback(Request $request, GoogleOAuth $google)
+    public function callback(Request $request, GoogleOAuth $google, EofficeDirectory $directory)
     {
         $state = (string) $request->query('state', '');
         $expected = (string) session()->pull('google_oauth_state', '');
@@ -59,11 +61,12 @@ class GoogleAuthController extends Controller
 
         $allowlist = array_map('strtolower', config('complain.admin_emails', []));
         $user = PortalUser::query()->where('email', $email)->first();
+        $executive = $directory->executiveForEmail($email);
 
         if (in_array($email, $allowlist, true)) {
             $values = [
                 'google_id' => (string) ($profile['sub'] ?? ''),
-                'name' => (string) ($profile['name'] ?? $email),
+                'name' => (string) ($profile['name'] ?? $user?->name ?? $email),
                 'role' => PortalUser::ROLE_ADMIN,
                 'is_active' => true,
             ];
@@ -71,6 +74,13 @@ class GoogleAuthController extends Controller
                 $values['password'] = PortalUser::makePassword();
             }
             $user = PortalUser::query()->updateOrCreate(['email' => $email], $values);
+        } elseif ($user?->isAdmin() && $user->is_active) {
+            $user->forceFill([
+                'google_id' => (string) ($profile['sub'] ?? $user->google_id),
+                'name' => (string) ($profile['name'] ?? $user->name),
+            ])->save();
+        } elseif ($executive !== null) {
+            $user = $this->executiveAccount($email, $profile, $executive, $user);
         } elseif ($user === null || ! $user->is_active) {
             return redirect()->route('admin.login')->withErrors([
                 'google' => 'บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าใช้งานระบบ',
@@ -84,6 +94,7 @@ class GoogleAuthController extends Controller
 
         Auth::guard('portal')->login($user);
         $request->session()->regenerate();
+        $request->session()->forget('executive_impersonator');
 
         PortalLoginLog::query()->create([
             'portal_user_id' => $user->id,
@@ -93,6 +104,42 @@ class GoogleAuthController extends Controller
             'user_agent' => Str::limit((string) $request->userAgent(), 255, ''),
             'logged_in_at' => now(),
         ]);
+
+        return $this->homeFor($user);
+    }
+
+    private function executiveAccount(string $email, array $profile, object $executive, ?PortalUser $user): PortalUser
+    {
+        $values = [
+            'google_id' => (string) ($profile['sub'] ?? ''),
+            'name' => (string) ($profile['name'] ?? $email),
+            'role' => PortalUser::ROLE_EXECUTIVE,
+            'staff_username' => (string) $executive->username,
+            'is_active' => true,
+        ];
+
+        if ($user === null) {
+            $values['password'] = PortalUser::makePassword();
+
+            return PortalUser::query()->create(['email' => $email] + $values);
+        }
+
+        $user->forceFill($values)->save();
+
+        return $user;
+    }
+
+    private function homeFor(PortalUser $user)
+    {
+        if ($user->role === PortalUser::ROLE_EXECUTIVE && filled($user->staff_username)) {
+            session([
+                'executive_userid' => (string) $user->staff_username,
+            ]);
+
+            return redirect()->route('staff.home');
+        }
+
+        session()->forget('executive_userid');
 
         return redirect()->route('admin.dashboard');
     }

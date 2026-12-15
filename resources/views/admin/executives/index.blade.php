@@ -6,7 +6,7 @@
     <div class="page-head">
         <div>
             <h2>ผู้บริหาร</h2>
-            <p class="lead">กำหนดชื่อตำแหน่ง และเลือกบุคลากรที่ดำรงตำแหน่งนั้น รายชื่อนี้ใช้ตอนมอบหมายผู้ดูแลคำร้อง</p>
+            <p class="lead">กำหนดชื่อตำแหน่ง และเลือกบุคลากรที่ดำรงตำแหน่งนั้น รายชื่อนี้ใช้ตอนมอบหมายผู้ดูแลคำร้อง กดตรวจคำร้องแทนเพื่อเปิดหน้าแจ้งผลของคนนั้น</p>
         </div>
         <a class="button" href="{{ route('admin.executives.create') }}">@include('admin.partials.icon', ['name' => 'plus']) เพิ่มตำแหน่ง</a>
     </div>
@@ -31,6 +31,12 @@
                                 <td>{{ $post->position }}</td>
                                 <td>{{ $post->person_name }}</td>
                                 <td class="row-actions">
+                                    @if(filled($post->username))
+                                        <form method="post" action="{{ route('admin.executives.act', $post->username) }}">
+                                            @csrf
+                                            <button type="submit" class="text-button" style="color: var(--forest);">ตรวจคำร้องแทน</button>
+                                        </form>
+                                    @endif
                                     <a href="{{ route('admin.executives.edit', $post->id) }}">แก้ไข</a>
                                     <form method="post" action="{{ route('admin.executives.destroy', $post->id) }}" onsubmit="return confirm(@js((int) $post->extID === 2 ? 'ลบตำแหน่งนี้หรือไม่ หากไม่มีคนในกลุ่มคณบดี จะไม่มีผู้ที่เห็นรายชื่อผู้บริหารทั้งหมดตอนแจ้งผล' : 'ลบตำแหน่ง '.$post->position.' หรือไม่'))">
                                         @csrf

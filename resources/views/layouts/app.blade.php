@@ -117,6 +117,14 @@
         }
         .site-nav a:hover { background: rgba(255,255,255,.12); }
         .site-nav a[aria-current="page"] { background: rgba(195, 162, 79, .28); }
+        .site-nav a.nav-login {
+            gap: 8px;
+            margin-left: 4px;
+            background: #fff;
+            color: var(--forest);
+            font-weight: 700;
+        }
+        .site-nav a.nav-login:hover { background: #f3f7f5; }
         main { padding: 32px 0 48px; flex: 1; }
         .hero {
             display: grid;
@@ -259,11 +267,27 @@
             <a href="{{ route('complaints.create') }}" @if(request()->routeIs('complaints.create')) aria-current="page" @endif>ร้องเรียน</a>
             <a href="{{ route('status') }}" @if(request()->routeIs('status')) aria-current="page" @endif>ติดตามผล</a>
             <a href="{{ route('suggestions.create') }}" @if(request()->routeIs('suggestions.create')) aria-current="page" @endif>ข้อเสนอแนะ</a>
+            @auth('portal')
+                @if(auth('portal')->user()->role === \App\Models\PortalUser::ROLE_EXECUTIVE)
+                    <a class="nav-login" href="{{ route('staff.home') }}">คำร้องของฉัน</a>
+                @else
+                    <a class="nav-login" href="{{ route('admin.dashboard') }}">ผู้ดูแลระบบ</a>
+                @endif
+            @else
+                <a class="nav-login" href="{{ route('admin.login') }}">เข้าสู่ระบบ</a>
+            @endauth
         </nav>
     </div>
 </header>
 <main id="main" tabindex="-1">
     <div class="wrap">
+        @if(session('executive_impersonator') && auth('portal')->user()?->isAdmin())
+            <form class="alert" method="post" action="{{ route('admin.executives.stop') }}" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                @csrf
+                <span>กำลังตรวจสอบคำร้องในนาม {{ session('executive_impersonator_name') }}</span>
+                <button type="submit">กลับหน้าผู้ดูแล</button>
+            </form>
+        @endif
         @yield('content')
     </div>
 </main>
@@ -274,7 +298,11 @@
             <a href="https://sc.kku.ac.th" target="_blank" rel="noopener">เว็บไซต์คณะวิทยาศาสตร์</a>
             <a href="https://kku.ac.th/th/privacy-policy/" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a>
             @auth('portal')
-                <a href="{{ route('admin.dashboard') }}">ผู้ดูแลระบบ</a>
+                @if(auth('portal')->user()->role === \App\Models\PortalUser::ROLE_EXECUTIVE)
+                    <a href="{{ route('staff.home') }}">คำร้องของฉัน</a>
+                @else
+                    <a href="{{ route('admin.dashboard') }}">ผู้ดูแลระบบ</a>
+                @endif
             @else
                 <a href="{{ route('admin.login') }}">สำหรับผู้ดูแลระบบ</a>
             @endauth

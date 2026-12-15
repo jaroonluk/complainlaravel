@@ -26,7 +26,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/google/redirect', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
     Route::get('/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 
-    Route::middleware('portal.auth')->group(function () {
+    Route::middleware(['portal.auth', 'portal.executive'])->group(function () {
         Route::post('/logout', [GoogleAuthController::class, 'logout'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -51,6 +51,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
             Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
+            Route::post('/executives/stop-acting', [ExecutiveController::class, 'stopActing'])->name('executives.stop');
+            Route::post('/executives/act/{username}', [ExecutiveController::class, 'act'])->name('executives.act')->where('username', '[A-Za-z0-9._-]+');
             Route::get('/executives', [ExecutiveController::class, 'index'])->name('executives.index');
             Route::get('/executives/create', [ExecutiveController::class, 'create'])->name('executives.create');
             Route::post('/executives', [ExecutiveController::class, 'store'])->name('executives.store');

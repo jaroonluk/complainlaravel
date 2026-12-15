@@ -31,6 +31,19 @@
             font-weight: 700;
         }
         .portal-hero p { margin: 8px 0 0; max-width: 62ch; color: #E7EEEA; font-size: 16px; }
+        .portal-login {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 18px;
+            min-height: 44px;
+            padding: 12px 18px;
+            border-radius: 999px;
+            background: #fff;
+            color: #12382D;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .portal-login:hover { background: #f3f7f5; }
         .portal-art { justify-self: end; }
         .section { margin-top: 32px; }
         .section h2 {
@@ -195,6 +208,9 @@
             <p class="portal-kicker">ทุกความคิดเห็น มีความหมาย</p>
             <h1 id="portal-title">รับเรื่องร้องเรียนและข้อเสนอแนะถึงคณบดี</h1>
             <p>ร่วมสะท้อนปัญหาและส่งต่อความคิดเห็น เพื่อพัฒนาคณะวิทยาศาสตร์ มหาวิทยาลัยขอนแก่น ให้ดียิ่งขึ้น</p>
+            @guest('portal')
+                <a class="portal-login" href="{{ route('admin.login') }}">เข้าสู่ระบบสำหรับผู้ดูแลและผู้บริหาร</a>
+            @endguest
         </div>
         <svg class="portal-art" width="168" height="120" viewBox="0 0 168 120" fill="none" aria-hidden="true">
             <rect x="8" y="18" width="78" height="84" rx="12" fill="#F5F8F6" stroke="#E4C97A" stroke-width="1.5"/>

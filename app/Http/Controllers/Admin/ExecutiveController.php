@@ -5,12 +5,41 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\EofficeDirectory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 class ExecutiveController extends Controller
 {
+    public function act(string $username, EofficeDirectory $directory)
+    {
+        $username = trim($username);
+        $person = $directory->userByUsername($username);
+        if ($person === null || $directory->executiveUsingUsername($username) === null) {
+            abort(404);
+        }
+
+        session([
+            'executive_userid' => (string) $person->username,
+            'executive_impersonator' => Auth::guard('portal')->id(),
+            'executive_impersonator_name' => $directory->displayName($person) ?: (string) $person->username,
+        ]);
+
+        return redirect()->route('staff.home');
+    }
+
+    public function stopActing()
+    {
+        session()->forget([
+            'executive_userid',
+            'executive_impersonator',
+            'executive_impersonator_name',
+        ]);
+
+        return redirect()->route('admin.executives.index');
+    }
+
     public function index(EofficeDirectory $directory)
     {
         try {

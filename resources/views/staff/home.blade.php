@@ -67,10 +67,22 @@
         <div class="eyebrow">ผู้บริหาร</div>
         @if($viewer === null)
             <h2>เปิดจากอีเมลของผู้บริหาร</h2>
-            <p class="lead">กดลิงก์ในอีเมลที่ระบบส่งถึงท่าน ระบบจะเข้าให้ตามสิทธิของอีเมลนั้นทันที ไม่ต้องเข้าสู่ระบบซ้ำ หากส่งลิงก์นี้ให้คนอื่น จะเปิดหน้านี้ไม่ได้</p>
+            <p class="lead">เข้าสู่ระบบด้วยบัญชีผู้บริหารที่กำหนดไว้ หรือกดลิงก์ในอีเมลที่ระบบส่งถึงท่าน หากเปิดหน้านี้ตรงๆ โดยยังไม่ได้เข้าสู่ระบบ จะยังไม่เห็นคำร้อง</p>
+            <div class="actions">
+                <a class="button" href="{{ route('admin.login') }}">เข้าสู่ระบบผู้บริหาร</a>
+            </div>
         @else
             <h2>คำร้องที่เกี่ยวข้อง</h2>
             <p class="lead">{{ $directory->displayName($viewer) ?: 'ผู้บริหาร' }} ดูสถานะของคำร้องที่มอบหมายให้ท่าน และกดเข้าไปแจ้งผลการดำเนินการได้</p>
+            @if(session('executive_impersonator') === null && auth('portal')->check())
+                <div class="actions">
+                    <a class="button secondary" href="{{ route('home') }}">กลับหน้าหลัก</a>
+                    <form method="post" action="{{ route('admin.logout') }}">
+                        @csrf
+                        <button type="submit">ออกจากระบบ</button>
+                    </form>
+                </div>
+            @endif
         @endif
         @error('complaint')<div class="error">{{ $message }}</div>@enderror
         @if($complaints !== null)

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsurePortalAdmin;
 use App\Http\Middleware\EnsurePortalUser;
+use App\Http\Middleware\SendExecutiveToReview;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'portal.auth' => EnsurePortalUser::class,
             'portal.admin' => EnsurePortalAdmin::class,
+            'portal.executive' => SendExecutiveToReview::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

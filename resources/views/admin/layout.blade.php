@@ -22,7 +22,7 @@
         .admin-nav a[aria-current="page"] { background: var(--forest); color: #fff; }
         .admin-nav a:hover { background: #E7F3EC; }
         .admin-nav a[aria-current="page"]:hover { background: var(--forest); color: #fff; }
-        .admin-nav form { margin-left: auto; }
+        .admin-nav-end { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
         .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
         .page-head h2 { margin: 0; }
         .page-head .lead { margin: 4px 0 0; }
@@ -106,7 +106,7 @@
         @media (max-width: 900px) {
             .overview, .chart-card, .admin-stats, .form-split, .choice-grid, .detail-grid { grid-template-columns: 1fr 1fr; }
             .chart-card h3, .chart-card .chart-note { grid-column: 1 / -1; }
-            .admin-nav form { margin-left: 0; }
+            .admin-nav-end { margin-left: 0; }
         }
         @media (max-width: 640px) {
             .overview, .chart-card, .admin-stats, .form-split, .choice-grid, .detail-grid { grid-template-columns: 1fr; }
@@ -123,10 +123,13 @@
             <a href="{{ route('admin.categories.index') }}" @if(request()->routeIs('admin.categories.*')) aria-current="page" @endif>@include('admin.partials.icon', ['name' => 'tag']) ประเภทข้อร้องเรียน</a>
             <a href="{{ route('admin.logins.index') }}" @if(request()->routeIs('admin.logins.*')) aria-current="page" @endif>@include('admin.partials.icon', ['name' => 'clock']) ประวัติเข้าใช้งาน</a>
         @endif
-        <form method="post" action="{{ route('admin.logout') }}">
-            @csrf
-            <button type="submit">@include('admin.partials.icon', ['name' => 'logout']) ออกจากระบบ</button>
-        </form>
+        <div class="admin-nav-end">
+            <a href="{{ route('home') }}">@include('admin.partials.icon', ['name' => 'home']) กลับหน้าหลัก</a>
+            <form method="post" action="{{ route('admin.logout') }}">
+                @csrf
+                <button type="submit">@include('admin.partials.icon', ['name' => 'logout']) ออกจากระบบ</button>
+            </form>
+        </div>
     </nav>
     @if(session('status'))<div class="alert">{{ session('status') }}</div>@endif
     @yield('admin')

@@ -17,6 +17,41 @@ class EofficeDirectory
         ];
     }
 
+    public function executiveForEmail(string $email): ?object
+    {
+        $email = strtolower(trim($email));
+        $local = strstr($email, '@', true) ?: '';
+        if ($email === '' || ! str_ends_with($email, '@kku.ac.th') || $local === '') {
+            return null;
+        }
+
+        try {
+            $rows = DB::connection('eoffice')
+                ->table('tbluser_ex as x')
+                ->join('tbluser as u', 'x.username', '=', 'u.username')
+                ->leftJoin('tbltitle as t', 'u.title', '=', 't.title_id')
+                ->where(function ($query) use ($email, $local) {
+                    $query->whereRaw('LOWER(TRIM(u.email)) = ?', [$email])
+                        ->orWhere('u.username', $local);
+                })
+                ->get([
+                    'x.username',
+                    'u.email',
+                    'u.fname',
+                    'u.lname',
+                    't.title_name',
+                ]);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
+
+        $exact = $rows->first(fn ($row) => strtolower(trim((string) $row->email)) === $email);
+
+        return $exact ?? $rows->first(fn ($row) => (string) $row->username === $local);
+    }
+
     public function userByUsername(string $username): ?object
     {
         try {
