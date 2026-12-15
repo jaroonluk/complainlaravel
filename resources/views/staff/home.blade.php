@@ -64,6 +64,7 @@
 
 @section('content')
     <div class="form-card">
+        @include('staff.partials.menu')
         <div class="eyebrow">ผู้บริหาร</div>
         @if($viewer === null)
             <h2>เปิดจากอีเมลของผู้บริหาร</h2>

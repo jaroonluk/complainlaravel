@@ -136,12 +136,39 @@ class GoogleAuthController extends Controller
                 'executive_userid' => (string) $user->staff_username,
             ]);
 
-            return redirect()->route('staff.home');
+            return $this->intendedReview() ?? redirect()->route('staff.home');
         }
 
         session()->forget('executive_userid');
 
         return redirect()->route('admin.dashboard');
+    }
+
+    private function intendedReview()
+    {
+        $intended = session()->pull('url.intended');
+        if (! is_string($intended) || $intended === '') {
+            return null;
+        }
+
+        $target = parse_url($intended);
+        $app = parse_url(url('/'));
+        $path = (string) ($target['path'] ?? '');
+        $base = (string) ($app['path'] ?? '');
+        if (($target['host'] ?? '') !== ($app['host'] ?? '') || ($target['scheme'] ?? '') !== ($app['scheme'] ?? '')) {
+            return null;
+        }
+        if ($base !== '' && $base !== '/' && str_starts_with($path, rtrim($base, '/'))) {
+            $path = substr($path, strlen(rtrim($base, '/'))) ?: '/';
+        }
+        $allowed = str_starts_with($path, '/review')
+            || str_starts_with($path, '/notification3.php')
+            || str_starts_with($path, '/suggestion/review');
+        if (! $allowed) {
+            return null;
+        }
+
+        return redirect()->to($intended);
     }
 
     public function logout(Request $request)

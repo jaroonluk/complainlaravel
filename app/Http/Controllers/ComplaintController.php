@@ -63,14 +63,20 @@ class ComplaintController extends Controller
         ]);
 
         $mailer->notifyNewComplaint($complaint);
+        $request->session()->put('recent_complaint', $complaint->idsearch);
 
         return redirect()
             ->route('complaints.sent', ['idsearch' => $complaint->idsearch])
             ->with('status', 'ส่งเรื่องเรียบร้อยแล้ว');
     }
 
-    public function sent(string $idsearch)
+    public function sent(Request $request, string $idsearch)
     {
+        $recent = (string) $request->session()->get('recent_complaint', '');
+        if ($recent === '' || ! hash_equals($recent, $idsearch)) {
+            abort(404);
+        }
+
         $complaint = Complaint::query()->where('idsearch', $idsearch)->firstOrFail();
 
         return view('complaints.sent', compact('complaint'));

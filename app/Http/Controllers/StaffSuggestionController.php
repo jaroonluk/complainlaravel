@@ -3,12 +3,45 @@
 namespace App\Http\Controllers;
 
 use App\Models\Suggestion;
+use App\Services\SuggestionAccess;
+use App\Support\DateRange;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class StaffSuggestionController extends Controller
 {
-    public function show(Request $request)
+    public function index(Request $request, SuggestionAccess $access)
     {
+        if (! Auth::guard('portal')->check()) {
+            return redirect()->guest(route('admin.login'));
+        }
+
+        if (! $access->allowed()) {
+            return redirect()->route('staff.home')->withErrors([
+                'complaint' => 'บัญชีนี้ไม่ได้รับสิทธิ์ดูข้อเสนอแนะ',
+            ]);
+        }
+
+        $range = DateRange::fromRequest($request);
+        $suggestions = $range->apply(Suggestion::query())
+            ->orderByDesc('write_date')
+            ->orderByDesc('ids')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('staff.suggestions', compact('suggestions', 'range'));
+    }
+
+    public function show(Request $request, SuggestionAccess $access)
+    {
+        if (! Auth::guard('portal')->check()) {
+            return redirect()->guest(route('admin.login'));
+        }
+
+        if (! $access->allowed()) {
+            abort(404);
+        }
+
         $suggestion = Suggestion::query()->find($request->integer('id'));
 
         if ($suggestion === null) {

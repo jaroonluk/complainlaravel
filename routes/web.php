@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ComplaintReportController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExecutiveController;
 use App\Http\Controllers\Admin\LoginLogController;
+use App\Http\Controllers\Admin\SuggestionManageController;
 use App\Http\Controllers\Admin\SuggestionRecipientController;
 use App\Http\Controllers\Admin\SuggestionReportController;
 use App\Http\Controllers\Admin\UserController;
@@ -23,8 +24,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [GoogleAuthController::class, 'showLogin'])->name('login');
-    Route::get('/google/redirect', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
-    Route::get('/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
+    Route::get('/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:login')->name('google.redirect');
+    Route::get('/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:login')->name('google.callback');
 
     Route::middleware(['portal.auth', 'portal.executive'])->group(function () {
         Route::post('/logout', [GoogleAuthController::class, 'logout'])->name('logout');
@@ -67,6 +68,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
             Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
+            Route::get('/suggestions/create', [SuggestionManageController::class, 'create'])->name('suggestions.create');
+            Route::post('/suggestions', [SuggestionManageController::class, 'store'])->name('suggestions.store');
+            Route::get('/suggestions/{suggestion}/edit', [SuggestionManageController::class, 'edit'])->name('suggestions.edit');
+            Route::put('/suggestions/{suggestion}', [SuggestionManageController::class, 'update'])->name('suggestions.update');
+            Route::delete('/suggestions/{suggestion}', [SuggestionManageController::class, 'destroy'])->name('suggestions.destroy');
             Route::get('/suggestions/recipients', [SuggestionRecipientController::class, 'index'])->name('suggestions.recipients');
             Route::post('/suggestions/recipients', [SuggestionRecipientController::class, 'store'])->name('suggestions.recipients.store');
             Route::delete('/suggestions/recipients/{recipient}', [SuggestionRecipientController::class, 'destroy'])->name('suggestions.recipients.destroy');
@@ -77,16 +83,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::get('/complaint', [ComplaintController::class, 'create'])->name('complaints.create');
-Route::post('/complaint', [ComplaintController::class, 'store'])->name('complaints.store');
+Route::post('/complaint', [ComplaintController::class, 'store'])->middleware('throttle:forms')->name('complaints.store');
 Route::get('/complaint/sent/{idsearch}', [ComplaintController::class, 'sent'])->name('complaints.sent');
 
-Route::match(['get', 'post'], '/status', [StatusController::class, 'index'])->name('status');
+Route::match(['get', 'post'], '/status', [StatusController::class, 'index'])->middleware('throttle:lookup')->name('status');
 
 Route::get('/suggestion', [SuggestionController::class, 'create'])->name('suggestions.create');
-Route::post('/suggestion', [SuggestionController::class, 'store'])->name('suggestions.store');
+Route::post('/suggestion', [SuggestionController::class, 'store'])->middleware('throttle:forms')->name('suggestions.store');
 Route::get('/suggestion/sent', [SuggestionController::class, 'sent'])->name('suggestions.sent');
 
 Route::get('/review/home', [StaffComplaintController::class, 'home'])->name('staff.home');
+Route::get('/review/suggestions', [StaffSuggestionController::class, 'index'])->name('staff.suggestions');
 Route::get('/review', [StaffComplaintController::class, 'show'])->name('staff.complaint');
 Route::post('/review', [StaffComplaintController::class, 'update'])->name('staff.complaint.update');
 Route::get('/review/saved', [StaffComplaintController::class, 'saved'])->name('staff.complaint.saved');
@@ -99,11 +106,11 @@ Route::redirect('/sciweb/index.php', '/');
 Route::redirect('/sciweb/dean-direct_N.php', '/');
 
 Route::get('/sciweb/dean-direct_sent_N.php', [ComplaintController::class, 'create']);
-Route::post('/sciweb/dean-direct_sent_N.php', [ComplaintController::class, 'store']);
+Route::post('/sciweb/dean-direct_sent_N.php', [ComplaintController::class, 'store'])->middleware('throttle:forms');
 
-Route::match(['get', 'post'], '/sciweb/dean-direct_checkstatus_N.php', [StatusController::class, 'index']);
+Route::match(['get', 'post'], '/sciweb/dean-direct_checkstatus_N.php', [StatusController::class, 'index'])->middleware('throttle:lookup');
 Route::get('/sciweb/dean-direct_message_N.php', [SuggestionController::class, 'create']);
-Route::post('/sciweb/dean-direct_message_N.php', [SuggestionController::class, 'store']);
+Route::post('/sciweb/dean-direct_message_N.php', [SuggestionController::class, 'store'])->middleware('throttle:forms');
 
 Route::get('/notification1.php', [StaffComplaintController::class, 'show']);
 Route::post('/notification1.php', [StaffComplaintController::class, 'update']);

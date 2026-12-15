@@ -4,6 +4,7 @@
 
 @section('content')
     <div class="form-card">
+        @include('staff.partials.menu')
         <div class="eyebrow">ผู้บริหาร</div>
         <h2>บันทึกข้อมูลสำเร็จ</h2>
         <div class="alert">บันทึกสถานะและส่งอีเมลเรียบร้อยแล้ว</div>

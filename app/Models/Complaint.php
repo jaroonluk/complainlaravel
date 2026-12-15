@@ -90,12 +90,10 @@ class Complaint extends Model
     public static function nextTrackingNumber($now): string
     {
         $base = $now->format('YmdHis');
-        $candidate = $base;
-        $suffix = 1;
+        $candidate = $base.bin2hex(random_bytes(4));
 
         while (static::query()->where('idsearch', $candidate)->exists()) {
-            $candidate = $base.$suffix;
-            $suffix++;
+            $candidate = $base.bin2hex(random_bytes(4));
         }
 
         return $candidate;

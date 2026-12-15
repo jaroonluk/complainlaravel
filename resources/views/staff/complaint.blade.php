@@ -4,6 +4,7 @@
 
 @section('content')
     <div class="form-card">
+        @include('staff.partials.menu')
         <div class="actions" style="margin-bottom: 16px;">
             <a class="button secondary" href="{{ route('staff.home') }}">กลับหน้าหลัก</a>
         </div>

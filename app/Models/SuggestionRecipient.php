@@ -10,4 +10,14 @@ class SuggestionRecipient extends Model
         'name',
         'email',
     ];
+
+    public static function includes(?string $email): bool
+    {
+        $email = strtolower(trim((string) $email));
+        if ($email === '') {
+            return false;
+        }
+
+        return static::query()->whereRaw('LOWER(email) = ?', [$email])->exists();
+    }
 }

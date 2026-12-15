@@ -156,7 +156,7 @@
         .form-card { padding: 28px; }
         label { display: block; font-weight: 600; margin-bottom: 6px; }
         .field { margin-bottom: 16px; }
-        input[type="text"], input[type="email"], select, textarea {
+        input[type="text"], input[type="email"], input[type="date"], select, textarea {
             width: 100%;
             border: 1px solid var(--line);
             border-radius: 12px;

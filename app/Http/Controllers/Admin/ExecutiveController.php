@@ -24,6 +24,7 @@ class ExecutiveController extends Controller
             'executive_userid' => (string) $person->username,
             'executive_impersonator' => Auth::guard('portal')->id(),
             'executive_impersonator_name' => $directory->displayName($person) ?: (string) $person->username,
+            'executive_impersonator_email' => strtolower(trim((string) ($person->email ?? ''))),
         ]);
 
         return redirect()->route('staff.home');
@@ -35,6 +36,7 @@ class ExecutiveController extends Controller
             'executive_userid',
             'executive_impersonator',
             'executive_impersonator_name',
+            'executive_impersonator_email',
         ]);
 
         return redirect()->route('admin.executives.index');

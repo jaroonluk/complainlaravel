@@ -50,7 +50,7 @@ class ComplaintMailer
             return false;
         }
 
-        $link = $this->baseUrl().'/notification3.php?id='.$suggestion->getKey();
+        $link = $this->baseUrl().'/review/suggestions';
         $sent = false;
         foreach ($recipients as $recipient) {
             $name = $recipient->name ?: $recipient->email;

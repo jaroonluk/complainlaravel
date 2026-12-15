@@ -108,19 +108,10 @@ class StaffComplaintController extends Controller
             ]);
         }
 
-        $tomaster = (string) $complaint->tomaster;
-        if (! empty($data['chk'])) {
-            $usernames = [];
-            foreach ($data['chk'] as $item) {
-                $parts = explode(':', $item);
-                if (isset($parts[2]) && $parts[2] !== '') {
-                    $usernames[] = $parts[2];
-                }
-            }
-            if ($usernames !== []) {
-                $tomaster = implode(',', $usernames);
-            }
-        }
+        $chosen = $this->chosenExecutives($directory, $data['chk'] ?? []);
+        $tomaster = $chosen === []
+            ? (string) $complaint->tomaster
+            : implode(',', array_keys($chosen));
 
         $complaint->fill([
             'status' => $data['status'],
@@ -142,17 +133,13 @@ class StaffComplaintController extends Controller
             ]);
         }
 
-        if ($data['status'] !== '1' && ! empty($data['chk'])) {
-            foreach ($data['chk'] as $item) {
-                $parts = explode(':', $item);
-                $email = $parts[0] ?? '';
-                $name = $parts[1] ?? '';
-                $username = $parts[2] ?? '';
+        if ($data['status'] !== '1') {
+            foreach ($chosen as $username => $person) {
                 $link = $access->url((int) $complaint->getKey(), $username);
                 $mailer->send(
-                    $email,
+                    (string) ($person->email ?? ''),
                     'ขอความอนุเคราะห์พิจารณาข้อร้องเรียน',
-                    "เรียน {$name}\n\nตามที่มีผู้แจ้งข้อร้องเรียนร้องทุกข์ผ่านระบบรับเรื่องร้องเรียน จึงขอความอนุเคราะห์พิจารณาผ่านเว็บไซต์\n{$link}"
+                    'เรียน '.$directory->displayName($person)."\n\nตามที่มีผู้แจ้งข้อร้องเรียนร้องทุกข์ผ่านระบบรับเรื่องร้องเรียน จึงขอความอนุเคราะห์พิจารณาผ่านเว็บไซต์\n{$link}"
                 );
             }
         }
@@ -181,6 +168,28 @@ class StaffComplaintController extends Controller
             'complaint' => $complaint,
             'statusLabel' => $this->statusChoiceLabel((string) $complaint->status),
         ]);
+    }
+
+    private function chosenExecutives(EofficeDirectory $directory, array $items): array
+    {
+        $known = [];
+        foreach ($directory->executives() as $person) {
+            $username = trim((string) ($person->username ?? ''));
+            if ($username !== '' && filled($person->email ?? null)) {
+                $known[$username] = $person;
+            }
+        }
+
+        $chosen = [];
+        foreach ($items as $item) {
+            $parts = explode(':', (string) $item);
+            $username = trim((string) ($parts[2] ?? ''));
+            if ($username !== '' && isset($known[$username])) {
+                $chosen[$username] = $known[$username];
+            }
+        }
+
+        return $chosen;
     }
 
     private function accessMessage(bool $knownExecutive): string

@@ -12,6 +12,11 @@ class Suggestion extends Model
 
     public $timestamps = false;
 
+    public function getRouteKeyName(): string
+    {
+        return 'ids';
+    }
+
     protected $fillable = [
         'name',
         'tel',
