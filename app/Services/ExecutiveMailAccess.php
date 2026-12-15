@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Complaint;
 use App\Models\ExecutiveMailToken;
+use App\Models\PortalUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class ExecutiveMailAccess
@@ -60,7 +62,8 @@ class ExecutiveMailAccess
                 ->lockForUpdate()
                 ->value('browser_hash');
             $sessionUser = trim((string) session('executive_userid', ''));
-            $sameBrowser = $sessionUser !== '' && $sessionUser === (string) $row->username;
+            $sameAccount = $this->loggedInExecutiveUsername($directory) === (string) $row->username;
+            $sameBrowser = $sameAccount || ($sessionUser !== '' && $sessionUser === (string) $row->username);
 
             if ($row->browser_hash === null) {
                 if (is_string($bound) && $bound !== '') {
@@ -83,7 +86,7 @@ class ExecutiveMailAccess
             return true;
         });
 
-        if (! $allowed) {
+        if (! $allowed && $this->bindLoggedInAssignee($directory, $complaint) === null) {
             return $this->deny();
         }
 
@@ -128,6 +131,43 @@ class ExecutiveMailAccess
         session(['executive_userid' => (string) $viewer->username]);
 
         return $viewer;
+    }
+
+    private function bindLoggedInAssignee(EofficeDirectory $directory, Complaint $complaint): ?object
+    {
+        $username = $this->loggedInExecutiveUsername($directory);
+        if ($username === null) {
+            return null;
+        }
+
+        $viewer = $this->assignee($directory, $complaint, $username);
+        if ($viewer === null) {
+            return null;
+        }
+
+        session(['executive_userid' => (string) $viewer->username]);
+
+        return $viewer;
+    }
+
+    private function loggedInExecutiveUsername(EofficeDirectory $directory): ?string
+    {
+        $user = Auth::guard('portal')->user();
+        if (! $user instanceof PortalUser || ! $user->is_active) {
+            return null;
+        }
+
+        $match = $directory->executiveForEmail((string) $user->email);
+        $username = trim((string) ($match->username ?? ''));
+        if ($username !== '') {
+            return $username;
+        }
+
+        if (filled($user->staff_username) && $directory->executiveUsingUsername((string) $user->staff_username) !== null) {
+            return (string) $user->staff_username;
+        }
+
+        return null;
     }
 
     public function deny(): RedirectResponse

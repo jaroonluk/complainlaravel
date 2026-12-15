@@ -140,6 +140,15 @@ class GoogleAuthController extends Controller
             return $this->intendedReview() ?? redirect()->route('staff.home');
         }
 
+        $executive = app(EofficeDirectory::class)->executiveForEmail((string) $user->email);
+        $executiveUsername = trim((string) ($executive->username ?? ''));
+        $complaintLink = $executiveUsername !== '' ? $this->intendedReview(false, true) : null;
+        if ($complaintLink !== null) {
+            session(['executive_userid' => $executiveUsername]);
+
+            return $complaintLink;
+        }
+
         session()->forget('executive_userid');
 
         if (app(SuggestionAccess::class)->allowed()) {
@@ -151,9 +160,9 @@ class GoogleAuthController extends Controller
         return redirect()->route('admin.dashboard');
     }
 
-    private function intendedReview(bool $suggestionsOnly = false)
+    private function intendedReview(bool $suggestionsOnly = false, bool $complaintsOnly = false)
     {
-        $intended = session()->pull('url.intended');
+        $intended = session('url.intended');
         if (! is_string($intended) || $intended === '') {
             return null;
         }
@@ -171,12 +180,19 @@ class GoogleAuthController extends Controller
         $suggestion = str_starts_with($path, '/review/suggestions')
             || str_starts_with($path, '/notification3.php')
             || str_starts_with($path, '/suggestion/review');
-        $allowed = $suggestionsOnly
-            ? $suggestion
-            : ($suggestion || str_starts_with($path, '/review'));
+        $complaint = str_starts_with($path, '/notification1.php')
+            || str_starts_with($path, '/notification.php')
+            || (str_starts_with($path, '/review') && ! str_starts_with($path, '/review/suggestions'));
+        $allowed = match (true) {
+            $suggestionsOnly => $suggestion,
+            $complaintsOnly => $complaint,
+            default => $suggestion || $complaint || str_starts_with($path, '/review'),
+        };
         if (! $allowed) {
             return null;
         }
+
+        session()->forget('url.intended');
 
         return redirect()->to($intended);
     }
