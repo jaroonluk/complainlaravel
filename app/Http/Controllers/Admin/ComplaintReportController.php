@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
+use App\Services\ComplaintMailer;
 use App\Services\EofficeDirectory;
 use App\Support\DateRange;
 use Illuminate\Http\Request;
@@ -110,6 +111,75 @@ class ComplaintReportController extends Controller
         return redirect()
             ->route('admin.complaints.show', $complaint)
             ->with('status', 'บันทึกผู้บริหารที่ดูแลเรื่องนี้แล้ว');
+    }
+
+    public function recordResult(Request $request, Complaint $complaint, ComplaintMailer $mailer)
+    {
+        $admin = Auth::guard('portal')->user();
+        if ($admin === null || ! $admin->isAdmin()) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'notfi1' => ['required', 'string', 'max:5000'],
+            'status' => ['required', 'in:1,2,3'],
+        ], [
+            'notfi1.required' => 'กรุณากรอกแจ้งผลการดำเนินการ',
+            'status.required' => 'กรุณาเลือกสถานะการดำเนินการ',
+        ]);
+
+        $note = trim($data['notfi1']);
+        if ($note === '') {
+            return back()->withInput()->withErrors([
+                'notfi1' => 'กรุณากรอกแจ้งผลการดำเนินการ',
+            ]);
+        }
+
+        $statusLabel = match ($data['status']) {
+            '2' => 'อยู่ระหว่างดำเนินการ',
+            '3' => 'ดำเนินการเรียบร้อย',
+            default => 'แจ้งกลับผู้ดูแลระบบ',
+        };
+
+        $complaint->fill([
+            'status' => $data['status'],
+            'notification_detail_master' => $note,
+            'notification_detail' => $note,
+            'notification' => 1,
+            'formmasterdate' => now(),
+            'formmaster' => (string) $admin->email,
+        ])->save();
+
+        $skippedEmail = false;
+        if ($data['status'] === '1') {
+            $sent = $mailer->send(
+                (string) config('complain.review_admin_email'),
+                'แจ้งกลับผู้ดูแลระบบเพื่อตรวจสอบข้อร้องเรียน '.$complaint->idsearch,
+                "ผู้ดูแลระบบบันทึกผลแทนผู้บริหาร\n\nเลขที่ข้อร้องเรียน: {$complaint->idsearch}\nสถานะ: {$statusLabel}\n\nผลการดำเนินการ:\n{$note}"
+            );
+        } elseif (filled($complaint->email)) {
+            $sent = $mailer->send(
+                $complaint->email,
+                'แจ้งผลการดำเนินการข้อร้องเรียน '.$complaint->idsearch,
+                "เลขที่ข้อร้องเรียน: {$complaint->idsearch}\nสถานะ: {$statusLabel}\n\nผลการดำเนินการ:\n{$note}\n\nตรวจสอบสถานะได้ที่ "
+                .rtrim((string) config('complain.public_url'), '/').'/status?idsearch='.urlencode((string) $complaint->idsearch)
+            );
+        } else {
+            $sent = true;
+            $skippedEmail = true;
+        }
+
+        if (! $sent) {
+            return back()->withInput()->withErrors([
+                'notfi1' => 'บันทึกสถานะในระบบแล้ว แต่ส่งอีเมลไม่สำเร็จ กรุณาแจ้งผลอีกครั้ง',
+            ]);
+        }
+
+        return redirect()
+            ->route('admin.complaints.show', $complaint)
+            ->with('status', $skippedEmail
+                ? 'บันทึกผลการดำเนินการแล้ว ผู้ยื่นไม่ได้ระบุอีเมล จึงไม่ส่งอีเมล ให้ตรวจสอบผลจากหน้าติดตามสถานะ'
+                : 'บันทึกผลการดำเนินการแทนผู้บริหารแล้ว');
     }
 
     private function visibleComplaints()

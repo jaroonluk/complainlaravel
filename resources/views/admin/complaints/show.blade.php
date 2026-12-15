@@ -70,6 +70,24 @@
             </div>
         </form>
     @endif
+    @if(auth('portal')->user()?->isAdmin())
+        <form class="work-card" method="post" action="{{ route('admin.complaints.result', $complaint) }}" style="margin-bottom: 16px;">
+            @csrf
+            <h3>แจ้งผลการดำเนินการแทนผู้บริหาร</h3>
+            <p class="hint">บันทึกผลของคำร้องนี้ได้ทุกเรื่อง ไม่ต้องเป็นผู้บริหารที่ได้รับมอบหมาย ข้อความจะถูกส่งตามสถานะที่เลือก</p>
+            <label for="notfi1">แจ้งผลการดำเนินการ</label>
+            <textarea id="notfi1" name="notfi1" required>{{ old('notfi1', $complaint->notification_detail_master) }}</textarea>
+            @error('notfi1')<div class="error">{{ $message }}</div>@enderror
+            <fieldset class="choice-grid" style="margin-top: 14px;">
+                <legend>สถานะการดำเนินการ</legend>
+                <label class="choice"><input type="radio" name="status" value="2" @checked(old('status', (string) $complaint->status) === '2')> อยู่ระหว่างดำเนินการ</label>
+                <label class="choice"><input type="radio" name="status" value="3" @checked(old('status', (string) $complaint->status) === '3')> ดำเนินการเรียบร้อย</label>
+                <label class="choice"><input type="radio" name="status" value="1" @checked(old('status', (string) $complaint->status) === '1')> แจ้งกลับผู้ดูแลระบบ</label>
+            </fieldset>
+            @error('status')<div class="error">{{ $message }}</div>@enderror
+            <button type="submit">แจ้งผลการดำเนินการ</button>
+        </form>
+    @endif
     <div class="actions">
         <a class="button secondary" href="{{ route('admin.complaints.index') }}">กลับหน้ารายการ</a>
         @if(auth('portal')->user()->isAdmin())

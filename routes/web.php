@@ -37,6 +37,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/complaints/{complaint}/edit', [ComplaintManageController::class, 'edit'])->name('complaints.edit');
             Route::put('/complaints/{complaint}', [ComplaintManageController::class, 'update'])->name('complaints.update');
             Route::delete('/complaints/{complaint}', [ComplaintManageController::class, 'destroy'])->name('complaints.destroy');
+            Route::post('/complaints/{complaint}/result', [ComplaintReportController::class, 'recordResult'])->name('complaints.result');
         });
 
         Route::get('/complaints', [ComplaintReportController::class, 'index'])->name('complaints.index');

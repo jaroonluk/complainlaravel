@@ -102,12 +102,6 @@ class StaffComplaintController extends Controller
             ]);
         }
 
-        if (in_array($data['status'], ['2', '3'], true) && ! filled($complaint->email)) {
-            return back()->withInput()->withErrors([
-                'notfi1' => 'ผู้ยื่นคำร้องไม่ได้ระบุอีเมล จึงส่งผลการดำเนินการไม่ได้',
-            ]);
-        }
-
         $chosen = $this->chosenExecutives($directory, $data['chk'] ?? []);
         $tomaster = $chosen === []
             ? (string) $complaint->tomaster
@@ -123,9 +117,15 @@ class StaffComplaintController extends Controller
             'tomaster' => $tomaster,
         ])->save();
 
-        $sent = $data['status'] === '1'
-            ? $this->mailAdmin($mailer, $complaint, $note, $userid)
-            : $this->mailComplainant($mailer, $complaint, $note, $statusLabel);
+        $mailed = true;
+        if ($data['status'] === '1') {
+            $sent = $this->mailAdmin($mailer, $complaint, $note, $userid);
+        } elseif (filled($complaint->email)) {
+            $sent = $this->mailComplainant($mailer, $complaint, $note, $statusLabel);
+        } else {
+            $sent = true;
+            $mailed = false;
+        }
 
         if (! $sent) {
             return back()->withInput()->withErrors([
@@ -146,6 +146,7 @@ class StaffComplaintController extends Controller
 
         return redirect()->route('staff.complaint.saved', [
             'id' => $complaint->getKey(),
+            'mailed' => $mailed ? 1 : 0,
         ]);
     }
 
@@ -167,6 +168,7 @@ class StaffComplaintController extends Controller
         return view('staff.complaint-saved', [
             'complaint' => $complaint,
             'statusLabel' => $this->statusChoiceLabel((string) $complaint->status),
+            'mailed' => $request->query('mailed', '1') !== '0',
         ]);
     }
 
