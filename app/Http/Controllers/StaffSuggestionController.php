@@ -22,8 +22,15 @@ class StaffSuggestionController extends Controller
             ]);
         }
 
-        $range = DateRange::fromRequest($request);
-        $suggestions = $range->apply(Suggestion::query())
+        $range = ($request->filled('from') || $request->filled('to'))
+            ? DateRange::fromRequest($request)
+            : null;
+        $query = Suggestion::query();
+        if ($range) {
+            $range->apply($query);
+        }
+
+        $suggestions = $query
             ->orderByDesc('write_date')
             ->orderByDesc('ids')
             ->paginate(15)

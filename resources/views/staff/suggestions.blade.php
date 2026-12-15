@@ -7,17 +7,25 @@
         @include('staff.partials.menu')
         <div class="eyebrow">ผู้บริหาร</div>
         <h2>ข้อเสนอแนะ</h2>
-        <p class="lead">ดูข้อเสนอแนะที่ส่งเข้ามาในช่วงเวลาที่กำหนด</p>
+        <p class="lead">รายการเรียงจากข้อเสนอแนะล่าสุด สามารถกำหนดช่วงวันที่เพื่อค้นหาได้</p>
         <form class="range-form" method="get" action="{{ route('staff.suggestions') }}">
             <label>ตั้งแต่วันที่
-                <input type="date" name="from" value="{{ $range->fromInput() }}" required>
+                <input type="date" name="from" value="{{ $range?->fromInput() }}">
             </label>
             <label>ถึงวันที่
-                <input type="date" name="to" value="{{ $range->toInput() }}" required>
+                <input type="date" name="to" value="{{ $range?->toInput() }}">
             </label>
             <button type="submit">ดูข้อมูล</button>
         </form>
-        <p class="hint">{{ \App\Support\ThaiDate::date($range->from) }} ถึง {{ \App\Support\ThaiDate::date($range->to) }} · {{ number_format($suggestions->total()) }} รายการ</p>
+        <p class="hint">
+            @if($range)
+                {{ \App\Support\ThaiDate::date($range->from) }} ถึง {{ \App\Support\ThaiDate::date($range->to) }}
+                · <a href="{{ route('staff.suggestions') }}">ดูทั้งหมด</a>
+            @else
+                ทุกช่วงเวลา
+            @endif
+            · {{ number_format($suggestions->total()) }} รายการ
+        </p>
         <div style="overflow-x: auto; margin-top: 16px;">
             <table class="exec-table">
                 <thead>

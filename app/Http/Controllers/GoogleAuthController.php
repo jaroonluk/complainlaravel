@@ -6,6 +6,7 @@ use App\Models\PortalLoginLog;
 use App\Models\PortalUser;
 use App\Services\EofficeDirectory;
 use App\Services\GoogleOAuth;
+use App\Services\SuggestionAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -141,10 +142,16 @@ class GoogleAuthController extends Controller
 
         session()->forget('executive_userid');
 
+        if (app(SuggestionAccess::class)->allowed()) {
+            return $this->intendedReview(true) ?? redirect()->route('admin.dashboard');
+        }
+
+        session()->forget('url.intended');
+
         return redirect()->route('admin.dashboard');
     }
 
-    private function intendedReview()
+    private function intendedReview(bool $suggestionsOnly = false)
     {
         $intended = session()->pull('url.intended');
         if (! is_string($intended) || $intended === '') {
@@ -161,9 +168,12 @@ class GoogleAuthController extends Controller
         if ($base !== '' && $base !== '/' && str_starts_with($path, rtrim($base, '/'))) {
             $path = substr($path, strlen(rtrim($base, '/'))) ?: '/';
         }
-        $allowed = str_starts_with($path, '/review')
+        $suggestion = str_starts_with($path, '/review/suggestions')
             || str_starts_with($path, '/notification3.php')
             || str_starts_with($path, '/suggestion/review');
+        $allowed = $suggestionsOnly
+            ? $suggestion
+            : ($suggestion || str_starts_with($path, '/review'));
         if (! $allowed) {
             return null;
         }

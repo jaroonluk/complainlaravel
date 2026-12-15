@@ -28,26 +28,29 @@ class SuggestionAccess
 
     private function candidates(): array
     {
-        if (session('executive_impersonator')) {
-            $email = strtolower(trim((string) session('executive_impersonator_email', '')));
-
-            return $email !== '' ? [$email] : [];
-        }
-
+        $emails = [];
         $user = Auth::guard('portal')->user();
-        if (! $user instanceof PortalUser || ! $user->is_active || $user->role !== PortalUser::ROLE_EXECUTIVE) {
-            return [];
-        }
-
-        $emails = [strtolower(trim((string) $user->email))];
-        if (filled($user->staff_username)) {
-            $person = $this->directory->userByUsername((string) $user->staff_username);
-            $office = strtolower(trim((string) ($person->email ?? '')));
-            if ($office !== '') {
-                $emails[] = $office;
+        if ($user instanceof PortalUser && $user->is_active) {
+            $emails[] = strtolower(trim((string) $user->email));
+            if (filled($user->staff_username)) {
+                $emails[] = $this->officeEmail((string) $user->staff_username);
             }
         }
 
+        $acting = trim((string) session('executive_userid', ''));
+        if ($acting !== '') {
+            $emails[] = $this->officeEmail($acting);
+        }
+
+        $emails[] = strtolower(trim((string) session('executive_impersonator_email', '')));
+
         return array_values(array_unique(array_filter($emails)));
+    }
+
+    private function officeEmail(string $username): string
+    {
+        $person = $this->directory->userByUsername($username);
+
+        return strtolower(trim((string) ($person->email ?? '')));
     }
 }
