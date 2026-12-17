@@ -41,7 +41,12 @@ class ComplaintController extends Controller
             ]);
         }
 
-        $category = ComplaintCategory::query()->findOrFail($data['cat_id']);
+        $category = ComplaintCategory::publicList()->firstWhere('id', (int) $data['cat_id']);
+        if ($category === null) {
+            return back()->withInput()->withErrors([
+                'cat_id' => 'กรุณาเลือกประเภทคำร้อง',
+            ]);
+        }
         $now = now();
         $idsearch = Complaint::nextTrackingNumber($now);
 

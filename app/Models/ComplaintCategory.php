@@ -22,10 +22,7 @@ class ComplaintCategory extends Model
         $order = config('complain.category_order', []);
 
         return static::query()
-            ->where(function ($query) {
-                $query->where('title_name', 'not like', '%Test%')
-                    ->orWhere('title_name', 'like', '%ด้านการบริการสารสนเทศ%Test%');
-            })
+            ->where('title_name', 'not like', '%Test%')
             ->get()
             ->sortBy(function (self $row) use ($order) {
                 $index = array_search($row->id, $order, true);
