@@ -13,37 +13,24 @@
             padding: 28px 32px;
             border-radius: 16px;
             background:
-                radial-gradient(380px 160px at 100% 0%, rgba(195, 162, 79, .35), transparent 70%),
-                linear-gradient(115deg, #12382D 0%, #1C5C42 62%, #2E7D55 100%);
-            box-shadow: 0 14px 32px rgba(21, 61, 49, .16);
+                radial-gradient(380px 160px at 100% 0%, rgba(255, 255, 255, .35), transparent 70%),
+                linear-gradient(115deg, #F8DC78 0%, #E8B423 52%, #C4890A 100%);
+            box-shadow: 0 14px 32px rgba(107, 69, 16, .18);
         }
         .portal-kicker {
             margin: 0 0 8px;
-            color: #E4C97A;
+            color: #6B4510;
             font-size: 14px;
             font-weight: 600;
         }
         .portal-hero h1 {
             margin: 0;
-            color: #fff;
+            color: #3E2A08;
             font-size: 32px;
             line-height: 1.35;
             font-weight: 700;
         }
-        .portal-hero p { margin: 8px 0 0; max-width: 62ch; color: #E7EEEA; font-size: 16px; }
-        .portal-login {
-            display: inline-flex;
-            align-items: center;
-            margin-top: 18px;
-            min-height: 44px;
-            padding: 12px 18px;
-            border-radius: 999px;
-            background: #fff;
-            color: #12382D;
-            font-weight: 700;
-            text-decoration: none;
-        }
-        .portal-login:hover { background: #f3f7f5; }
+        .portal-hero p { margin: 8px 0 0; max-width: 62ch; color: #4A3410; font-size: 16px; }
         .portal-art { justify-self: end; }
         .section { margin-top: 32px; }
         .section h2 {
@@ -79,33 +66,33 @@
             color: var(--ink);
             text-decoration: none;
             border-top: 4px solid var(--leaf);
-            box-shadow: 0 8px 24px rgba(21, 61, 49, .06);
+            box-shadow: 0 8px 24px rgba(107, 69, 16, .06);
             transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
         }
-        .service-card:nth-child(2) { border-top-color: #1F6B48; }
-        .service-card:nth-child(3) { border-top-color: #3D8F68; }
-        .service-card:nth-child(4) { border-top-color: var(--gold); }
-        .service-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(21, 61, 49, .12); }
+        .service-card:nth-child(2) { border-top-color: #C4890A; }
+        .service-card:nth-child(3) { border-top-color: #E0A820; }
+        .service-card:nth-child(4) { border-top-color: #F0C14A; }
+        .service-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(107, 69, 16, .12); }
         .service-card h3 { margin: 16px 0 8px; font-size: 18px; line-height: 1.4; }
         .service-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; flex: 1; }
         .service-cta { margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--leaf); }
         .service-icon {
             width: 44px; height: 44px; border-radius: 12px;
             display: grid; place-items: center;
-            background: #E8F2EC; color: var(--forest);
+            background: #FFF1D0; color: var(--forest);
         }
-        .service-card:nth-child(2) .service-icon { background: #E3F3EA; color: #1B6B45; }
-        .service-card:nth-child(3) .service-icon { background: #E7F0EA; color: #153D31; }
-        .service-card:nth-child(4) .service-icon { background: #F8F1DE; color: #7A5E16; }
-        .service-card.primary { background: var(--forest); color: #F5F8F6; border-color: var(--gold); }
-        .service-card.primary p, .service-card.primary .service-cta { color: #E7EEEA; }
+        .service-card:nth-child(2) .service-icon { background: #FFE8B0; color: #8A5208; }
+        .service-card:nth-child(3) .service-icon { background: #FFF6DE; color: #6B4510; }
+        .service-card:nth-child(4) .service-icon { background: #FFF9E8; color: #A56B08; }
+        .service-card.primary { background: var(--forest); color: #FFF8E8; border-color: var(--gold); }
+        .service-card.primary p, .service-card.primary .service-cta { color: #FFE7A3; }
         .service-card.primary .service-icon { background: rgba(255,255,255,.12); color: var(--gold); }
         .process-panel {
             background: #fff;
             border: 1px solid var(--line);
             border-radius: 16px;
             padding: 24px;
-            box-shadow: 0 8px 24px rgba(21, 61, 49, .05);
+            box-shadow: 0 8px 24px rgba(107, 69, 16, .05);
         }
         .process {
             display: grid;
@@ -124,7 +111,7 @@
             width: 75%;
             height: 3px;
             border-radius: 99px;
-            background: linear-gradient(90deg, #153D31, #2E7D55 62%, #C3A24F);
+            background: linear-gradient(90deg, #6B4510, #C4890A 62%, #F0C14A);
         }
         .process li {
             position: relative;
@@ -147,14 +134,14 @@
             background: var(--forest);
             color: #fff;
             border: 3px solid #fff;
-            box-shadow: 0 0 0 1px #C9DDD2;
+            box-shadow: 0 0 0 1px #E8D7A4;
             font-size: 16px;
             font-weight: 700;
             line-height: 1;
         }
-        .process li:nth-child(2) .process-mark { background: #1F6B48; }
+        .process li:nth-child(2) .process-mark { background: #A56B08; }
         .process li:nth-child(3) .process-mark { background: var(--leaf); }
-        .process li:nth-child(4) .process-mark { background: var(--gold); color: #153D31; }
+        .process li:nth-child(4) .process-mark { background: var(--gold); color: #3E2A08; }
         .process strong { display: block; margin: 4px 0 0; font-size: 16px; line-height: 1.45; }
         .process-note { display: block; color: var(--muted); font-size: 14px; line-height: 1.55; }
         .trust {
@@ -163,11 +150,11 @@
             grid-template-columns: auto 1fr;
             align-items: center;
             padding: 24px;
-            border: 1px solid #C9DDD2;
+            border: 1px solid #E8D7A4;
             border-radius: 16px;
-            background: linear-gradient(90deg, #E7F3EC 0%, #fff 46%);
+            background: linear-gradient(90deg, #FFF3D0 0%, #fff 46%);
         }
-        .trust .service-icon { background: var(--forest); color: #E4C97A; }
+        .trust .service-icon { background: var(--forest); color: #F0C14A; }
         .trust h2 { margin: 0 0 4px; }
         .trust p { margin: 0; color: var(--muted); font-size: 14px; }
         .trust a { color: var(--leaf); font-weight: 600; }
@@ -196,7 +183,7 @@
                 top: 44px;
                 width: 3px;
                 height: calc(100% - 44px);
-                background: #C9DDD2;
+                background: #E8D7A4;
             }
         }
     </style>
@@ -208,16 +195,13 @@
             <p class="portal-kicker">ทุกความคิดเห็น มีความหมาย</p>
             <h1 id="portal-title">รับเรื่องร้องเรียนและข้อเสนอแนะถึงคณบดี</h1>
             <p>ร่วมสะท้อนปัญหาและส่งต่อความคิดเห็น เพื่อพัฒนาคณะวิทยาศาสตร์ มหาวิทยาลัยขอนแก่น ให้ดียิ่งขึ้น</p>
-            @guest('portal')
-                <a class="portal-login" href="{{ route('admin.login') }}">เข้าสู่ระบบสำหรับผู้ดูแลและผู้บริหาร</a>
-            @endguest
         </div>
         <svg class="portal-art" width="168" height="120" viewBox="0 0 168 120" fill="none" aria-hidden="true">
-            <rect x="8" y="18" width="78" height="84" rx="12" fill="#F5F8F6" stroke="#E4C97A" stroke-width="1.5"/>
-            <path d="M22 40h50M22 54h38M22 68h44" stroke="#E7EEEA" stroke-width="1.5" stroke-linecap="round"/>
-            <circle cx="112" cy="46" r="28" fill="#1C5C42" stroke="#E4C97A" stroke-width="1.5"/>
-            <path d="M102 46h20M112 36v20" stroke="#F5F8F6" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M96 86c8-10 28-10 36 0" stroke="#E4C97A" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="8" y="18" width="78" height="84" rx="12" fill="#FFF8E8" stroke="#F0C14A" stroke-width="1.5"/>
+            <path d="M22 40h50M22 54h38M22 68h44" stroke="#E8D7A4" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="112" cy="46" r="28" fill="#A56B08" stroke="#F0C14A" stroke-width="1.5"/>
+            <path d="M102 46h20M112 36v20" stroke="#FFF8E8" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M96 86c8-10 28-10 36 0" stroke="#F0C14A" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
     </section>
 
