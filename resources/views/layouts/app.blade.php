@@ -169,11 +169,16 @@
         .error { color: var(--danger); font-size: .92rem; margin-top: 6px; }
         .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
         button, .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             border: 0;
             background: var(--leaf);
             color: white;
             font: inherit;
             font-weight: 700;
+            line-height: 1.3;
             border-radius: 999px;
             padding: 12px 20px;
             text-decoration: none;
